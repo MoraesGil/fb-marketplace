@@ -1,0 +1,29 @@
+name: fb-marketplace-test
+services:
+  db:
+    image: mysql:8.4
+    environment:
+      MYSQL_DATABASE: vitrine
+      MYSQL_USER: vitrine
+      MYSQL_PASSWORD: ${DB_PASS:?}
+      MYSQL_ROOT_PASSWORD: ${ROOT_PASS:?}
+    volumes: [testdata:/var/lib/mysql]
+    healthcheck:
+      test: ["CMD-SHELL","mysqladmin ping -h 127.0.0.1 --silent"]
+      interval: 3s
+      retries: 50
+  app:
+    image: fb-marketplace-app
+    depends_on:
+      db: {condition: service_healthy}
+    environment:
+      DATABASE_URL: mysql://vitrine:${DB_PASS:?}@db/vitrine
+      MARKETPLACE_TOKEN: ${MARKETPLACE_TOKEN:?}
+      MARKETPLACE_BRIDGE_TOKEN: ${MARKETPLACE_BRIDGE_TOKEN:?}
+      MARKETPLACE_AI_TOKEN: ${MARKETPLACE_AI_TOKEN:?}
+      MEDIA_DIR: /media
+    volumes: [testmedia:/media]
+    ports: ["127.0.0.1:38472:8080"]
+volumes:
+  testmedia:
+  testdata:

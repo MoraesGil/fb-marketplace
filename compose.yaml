@@ -1,0 +1,46 @@
+name: fb-marketplace
+services:
+  db:
+    image: mysql:8.4
+    restart: unless-stopped
+    environment:
+      MYSQL_DATABASE: vitrine
+      MYSQL_USER: vitrine
+      MYSQL_PASSWORD: ${DB_PASS:?}
+      MYSQL_ROOT_PASSWORD: ${ROOT_PASS:?}
+    volumes:
+      - ./data/mysql:/var/lib/mysql
+    networks: [db]
+    healthcheck:
+      test: ["CMD-SHELL","mysqladmin ping -h 127.0.0.1 --silent"]
+      interval: 5s
+      timeout: 3s
+      retries: 40
+  app:
+    build: .
+    container_name: fb-marketplace
+    restart: unless-stopped
+    depends_on:
+      db: {condition: service_healthy}
+    networks: [default,db]
+    user: "10001:10001"
+    security_opt: ["no-new-privileges:true"]
+    cap_drop: [ALL]
+    read_only: true
+    tmpfs:
+      - /tmp:size=256m
+    environment:
+      DATABASE_URL: mysql://vitrine:${DB_PASS:?}@db/vitrine
+      MARKETPLACE_TOKEN: ${MARKETPLACE_TOKEN:?}
+      MARKETPLACE_BRIDGE_TOKEN: ${MARKETPLACE_BRIDGE_TOKEN:?}
+      MARKETPLACE_AI_TOKEN: ${MARKETPLACE_AI_TOKEN:?}
+      MEDIA_DIR: /media
+    volumes:
+      - ./data/media:/media
+    ports: ["127.0.0.1:38471:8080"]
+    labels:
+      dev.orbstack.domains: fb-marketplace.local
+      dev.orbstack.http-port: "8080"
+networks:
+  db:
+    internal: true

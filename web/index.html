@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#fbfbfa">
+  <meta name="referrer" content="no-referrer">
+  <title>Vitrine · Marketplace</title>
+  <link rel="stylesheet" href="/style.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <noscript>Ative o JavaScript para abrir seus anúncios.</noscript>
+  <main id="login" hidden>
+    <section class="access">
+      <div class="brand">Vitrine<span>.</span></div>
+      <h1>Meus anúncios</h1>
+      <p>Use a chave de acesso da Vitrine para abrir seu feed do Marketplace.</p>
+      <form id="login-form" method="post">
+        <label>Chave de acesso
+          <input id="token" required type="password" autocomplete="off" autocapitalize="off" spellcheck="false">
+        </label>
+        <p class="error" role="alert" hidden></p>
+        <button type="submit" class="primary">Entrar</button>
+      </form>
+      <p class="hint">A chave fica salva neste navegador até você sair.</p>
+    </section>
+  </main>
+
+  <div id="app" hidden>
+    <header class="mast">
+      <div class="wrap bar">
+        <a class="brand" href="#inicio" aria-label="Vitrine, início">Vitrine<span>.</span></a>
+        <button id="new" class="primary"><span class="plus" aria-hidden="true">+</span>Novo anúncio</button>
+        <button class="icon" id="settings" aria-label="Conexões, importação e acesso" title="Conexões, importação e acesso">•••</button>
+      </div>
+    </header>
+    <main class="wrap layout" id="inicio">
+      <aside>
+        <h1>Meus anúncios</h1>
+        <nav id="filters" aria-label="Filtrar anúncios"></nav>
+        <div class="summary">
+          <button id="connections" class="plain">Conexões <span aria-hidden="true">↗</span></button>
+          <p id="bridge"></p>
+          <p id="astra"></p>
+          <button id="import" class="secondary">Importar do Facebook</button>
+        </div>
+      </aside>
+      <section class="stream" aria-label="Anúncios">
+        <div id="offline" class="notice" role="status" hidden>
+          <span>Conexão com o Facebook indisponível. As publicações aguardam a reconexão.</span>
+          <button class="text" id="details">Detalhes</button>
+        </div>
+        <div id="network" class="notice error" role="alert" hidden>
+          <span></span><button class="text" id="retry">Tentar de novo</button>
+        </div>
+        <p class="notice" id="pending" role="status" hidden></p>
+        <p class="notice" id="sync-status" role="status" hidden></p>
+        <div id="loading" class="skeleton" role="status" aria-label="Carregando anúncios"></div>
+        <div id="feed"></div>
+        <div id="empty" class="empty" hidden>
+          <div class="prints" aria-hidden="true"><span>♥︎</span></div>
+          <h2>Seu primeiro anúncio</h2>
+          <p>Escolha as fotos de um produto. O Astra sugere os detalhes e você revisa antes de publicar.</p>
+          <button class="primary" id="start">Escolher fotos</button>
+          <button class="text" id="first-import">Importar do Facebook</button>
+        </div>
+        <div id="filtered" class="empty" hidden>
+          <h2>Nenhum anúncio neste filtro</h2>
+          <button class="text" id="show-all">Mostrar todos</button>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <dialog id="manage" aria-labelledby="manage-title">
+    <div class="bar dialog-head">
+      <h2 id="manage-title">Conexões</h2>
+      <button class="icon close" aria-label="Fechar">×</button>
+    </div>
+    <div class="body">
+      <p id="facebook-status"></p>
+      <p id="astra-status"></p>
+      <p class="hint">A ponte com o Facebook precisa estar conectada para publicar, atualizar e renovar anúncios.</p>
+      <div class="section">
+        <h3>Importar anúncios</h3>
+        <p class="hint">Traga seus anúncios existentes para o feed.</p>
+        <button class="secondary" id="sync">Importar meus anúncios</button>
+        <form id="link-form" method="post">
+          <label>Ou informe o link ou ID de um anúncio
+            <input id="link" type="text" autocapitalize="off" spellcheck="false" required placeholder="Link do Marketplace ou ID">
+          </label>
+          <label>Vincular como variante de
+            <select id="parent"><option value="">Produto independente</option></select>
+          </label>
+          <button type="submit" class="secondary">Importar anúncio</button>
+        </form>
+      </div>
+      <div class="section">
+        <h3>Grupos de venda</h3>
+        <p class="hint" id="group-status"></p>
+        <button class="secondary" id="get-groups">Atualizar grupos</button>
+        <ul id="known-groups"></ul>
+      </div>
+      <p class="error" role="alert" hidden></p>
+      <button id="logout" class="text delete">Sair deste navegador</button>
+    </div>
+  </dialog>
+
+  <dialog id="editor" aria-labelledby="editor-title">
+    <div class="bar dialog-head">
+      <h2 id="editor-title">Novo anúncio</h2>
+      <button class="icon close" aria-label="Fechar">×</button>
+    </div>
+    <form method="post" id="edit-form">
+      <div class="body">
+        <fieldset class="photos">
+          <legend>Fotos <span id="count"></span></legend>
+          <p class="hint">A primeira foto será a capa. Até 10 fotos de um produto, com até 15 MB cada.</p>
+          <div id="pictures"></div>
+          <input id="files" type="file" accept="image/jpeg,image/png,image/webp,image/heic,.heic" multiple hidden>
+          <button type="button" class="add" id="pick"><span class="plus" aria-hidden="true">+</span>Adicionar fotos</button>
+          <p id="photo-error" class="error" hidden role="alert"></p>
+          <p class="hint" id="ai-info"></p>
+        </fieldset>
+        <div id="fields">
+          <label>Título<input id="title"></label>
+          <div class="pair">
+            <label>Preço em R$<input id="price" inputmode="numeric" placeholder="A definir"></label>
+            <label>Condição<select id="condition">
+              <option value="">Selecione</option>
+              <option>Novo</option>
+              <option>Usado — como novo</option>
+              <option>Usado — bom</option>
+              <option>Usado — razoável</option>
+            </select></label>
+          </div>
+          <label>Categoria<input id="category"></label>
+          <label>Descrição<textarea id="description" rows="6"></textarea></label>
+          <fieldset class="section">
+            <legend>Grupos de venda <span id="group-count"></span></legend>
+            <p id="group-hint" class="hint"></p>
+            <div id="groups"></div>
+            <button class="text" type="button" id="reload-groups">Atualizar grupos</button>
+            <p id="group-feedback" role="status" class="hint"></p>
+          </fieldset>
+        </div>
+      </div>
+      <footer>
+        <p class="error" role="alert" hidden></p>
+        <p class="hint" id="edit-info"></p>
+        <button type="submit" class="primary" id="save">Criar rascunho</button>
+      </footer>
+    </form>
+  </dialog>
+
+  <dialog id="confirm" aria-labelledby="confirm-title">
+    <div class="body">
+      <h2 id="confirm-title"></h2>
+      <p id="confirm-detail"></p>
+      <label id="reconcile" hidden>Link ou ID do anúncio publicado
+        <input type="text" id="reconcile-link" autocapitalize="off" spellcheck="false">
+        <span role="alert" class="delete" id="link-error"></span>
+      </label>
+      <div class="actions">
+        <button class="secondary close" autofocus>Cancelar</button>
+        <button id="proceed" class="primary"></button>
+      </div>
+    </div>
+  </dialog>
+  <div id="notice" role="status" hidden></div>
+</body>
+</html>

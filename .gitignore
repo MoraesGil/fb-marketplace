@@ -1,0 +1,6 @@
+.temp/
+.env*
+!.env.example
+target/
+data/
+.DS_Store

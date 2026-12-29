@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <title>Marketplace local</title>
+  <link rel="stylesheet" href="options.css">
+</head>
+<body>
+  <main>
+    <h1>Marketplace local</h1>
+    <p>A fila usa a conta do Facebook aberta neste perfil. A cada minuto, uma tarefa pode publicar, editar, renovar ou excluir um anúncio.</p>
+    <form>
+      <label for="code">Código de conexão</label>
+      <input type="password" id="code" autocomplete="off" spellcheck="false" maxlength="256">
+      <label><input type="checkbox" id="enabled"> Ativar a fila neste perfil</label>
+      <div><button type="submit">Salvar</button><button type="button" id="next" disabled>Executar próxima</button></div>
+    </form>
+    <output aria-live="polite"></output>
+    <p>Abrir a aba da tarefa interrompe os próximos passos. Confira o anúncio antes de repetir uma ação interrompida.</p>
+    <button type="button" id="clear">Desconectar e apagar código</button>
+  </main>
+  <script type="module" src="options.js"></script>
+</body>
+</html>
